@@ -2703,6 +2703,22 @@ mod test {
         assert_eq!(a.len(), 128);
     }
 
+    #[test]
+    fn swap_and_pair_in_narrowed_focus_mut() {
+        let mut vec: Vector<usize> = Vector::new();
+        for i in 0..1000 {
+            vec.push_back(i);
+        }
+
+        vec.focus_mut().narrow(500..1000).swap(0, 1);
+        assert_eq!((vec[0], vec[1]), (0, 1));
+        assert_eq!((vec[500], vec[501]), (501, 500));
+
+        let (_, mut right) = vec.focus_mut().split_at(600);
+        right.pair(0, 399, |a, b| std::mem::swap(a, b));
+        assert_eq!((vec[600], vec[999]), (999, 600));
+    }
+
     proptest! {
         // Miri is slow, so we ignore long-ish tests to keep the test
         // time manageable. For some property tests, it may be worthwhile

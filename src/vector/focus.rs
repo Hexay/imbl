@@ -969,7 +969,8 @@ where
 
     fn get_many<const N: usize>(&mut self, indices: [usize; N]) -> Option<[&mut A; N]> {
         check_indices(self.len(), &indices)?;
-        Some(indices.map(|phys_idx| {
+        Some(indices.map(|index| {
+            let phys_idx = self.physical_index(index);
             if !contains(&self.target_range, &phys_idx) {
                 self.set_focus(phys_idx);
             }
